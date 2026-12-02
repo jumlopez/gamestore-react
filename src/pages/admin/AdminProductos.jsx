@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Table, Button, Form, Modal } from 'react-bootstrap';
+import { Table, Button, Form, Modal, Alert, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import StockBadge from '../../components/atoms/StockBadge.jsx';
 import PriceTag from '../../components/atoms/PriceTag.jsx';
@@ -7,7 +7,7 @@ import { useProductos } from '../../context/ProductsContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function AdminProductos() {
-  const { productos, eliminar } = useProductos();
+  const { productos, eliminar, cargando, error } = useProductos();
   const { esAdmin } = useAuth(); // el vendedor solo puede ver
   const [filtro, setFiltro] = useState('');
   const [porEliminar, setPorEliminar] = useState(null);
@@ -26,6 +26,9 @@ export default function AdminProductos() {
 
       <Form.Control type="search" placeholder="Buscar por código, nombre o plataforma"
         className="mb-3 admin-search" value={filtro} onChange={(e) => setFiltro(e.target.value)} />
+
+      {error && <Alert variant="danger">{error}</Alert>}
+      {cargando && <div className="mb-3"><Spinner size="sm" /> Cargando productos...</div>}
 
       <div className="table-panel">
         <Table responsive hover className="mb-0 align-middle">
@@ -59,7 +62,14 @@ export default function AdminProductos() {
         <Modal.Body>¿Seguro que quieres eliminar <strong>{porEliminar?.nombre}</strong>? Esta acción no se puede deshacer.</Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setPorEliminar(null)}>Cancelar</Button>
-          <Button variant="danger" onClick={() => { eliminar(porEliminar.id); setPorEliminar(null); }}>Eliminar</Button>
+          <Button variant="danger" onClick={async () => {
+            try {
+              await eliminar(porEliminar.id);
+              setPorEliminar(null);
+            } catch (deleteError) {
+              alert('No se pudo eliminar el producto.');
+            }
+          }}>Eliminar</Button>
         </Modal.Footer>
       </Modal>
     </>

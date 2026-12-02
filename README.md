@@ -16,6 +16,22 @@ npm test           # pruebas Jasmine (38 specs)
 npm run test:coverage   # pruebas + informe de cobertura (también en /coverage/index.html)
 ```
 
+## Backend Spring Boot
+
+El proyecto incluye una API REST CRUD con Spring Boot, JPA/H2 y Swagger.
+
+```bash
+mvn -f backend/pom.xml spring-boot:run
+```
+
+Servicios disponibles:
+
+- API: `http://localhost:8080/api/productos`
+- Swagger: `http://localhost:8080/swagger-ui/index.html`
+- Consola H2: `http://localhost:8080/h2-console`
+
+El frontend consume la API mediante Axios en `src/services/productosApi.js`.
+
 Admin de prueba: `admin@duoc.cl` / `admin123`.
 
 ## Estructura (Atomic Design, como en la guía 2.2)

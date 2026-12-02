@@ -19,14 +19,19 @@ export default function Carrito() {
   const total = lineas.reduce((t, l) => t + l.producto.precio * l.cantidad, 0);
 
   // Pago SIMULADO: exige sesión, descuenta stock y vacía el carrito
-  const pagar = () => {
+  const pagar = async () => {
     if (!sesion) {
       navigate('/login', { state: { desde: '/carrito' } });
       return;
     }
-    lineas.forEach((l) =>
-      guardar({ ...l.producto, stock: Math.max(0, l.producto.stock - l.cantidad) }, l.producto.id)
-    );
+    try {
+      await Promise.all(lineas.map((l) =>
+        guardar({ ...l.producto, stock: Math.max(0, l.producto.stock - l.cantidad) }, l.producto.id)
+      ));
+    } catch (error) {
+      alert('No se pudo completar la compra.');
+      return;
+    }
     vaciar();
     setCompraOk(true);
   };

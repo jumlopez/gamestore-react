@@ -62,7 +62,7 @@ export default function ProductoForm() {
     lector.readAsDataURL(archivo);
   };
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
     if (!validarTodo()) return;
     const datos = {
@@ -76,9 +76,14 @@ export default function ProductoForm() {
       genero: values.genero.trim(),
       imagen,
     };
-    guardar(datos, original?.id ?? null);
-    setGuardado(true);
-    if (!editando) setTimeout(() => navigate('/admin/productos'), 700);
+    try {
+      await guardar(datos, original?.id ?? null);
+      setGuardado(true);
+      setTimeout(() => navigate('/admin/productos'), 700);
+    } catch (error) {
+      setGuardado(false);
+      alert(error.response?.data?.message || 'No se pudo guardar el producto.');
+    }
   };
 
   return (

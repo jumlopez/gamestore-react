@@ -10,8 +10,10 @@ export function leerCarrito() {
   return leer(CLAVE_CARRITO, []);
 }
 
-export function agregarAlCarrito(idProducto, cantidad = 1) {
-  const producto = obtenerProductoPorId(idProducto);
+export function agregarAlCarrito(idProducto, cantidad = 1, catalogo = null) {
+  const producto = catalogo
+    ? catalogo.find((p) => p.id === idProducto)
+    : obtenerProductoPorId(idProducto);
   if (!producto) return { ok: false, error: 'Producto no encontrado.', carrito: leerCarrito() };
 
   const carrito = leerCarrito();
@@ -38,12 +40,14 @@ export function quitarDelCarrito(idProducto) {
   return carrito;
 }
 
-export function cambiarCantidad(idProducto, delta) {
+export function cambiarCantidad(idProducto, delta, catalogo = null) {
   const carrito = leerCarrito();
   const item = carrito.find((i) => i.id === idProducto);
   if (!item) return { ok: false, error: 'El producto no está en el carrito.', carrito };
 
-  const producto = obtenerProductoPorId(idProducto);
+  const producto = catalogo
+    ? catalogo.find((p) => p.id === idProducto)
+    : obtenerProductoPorId(idProducto);
   if (delta > 0 && producto && item.cantidad + delta > producto.stock) {
     return { ok: false, error: `Solo quedan ${producto.stock} unidades de ${producto.nombre}.`, carrito };
   }

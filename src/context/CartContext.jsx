@@ -1,9 +1,11 @@
 import { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import * as servicio from '../services/carritoService.js';
+import { useProductos } from './ProductsContext.jsx';
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
+  const { productos } = useProductos();
   const [carrito, setCarrito] = useState(() => servicio.leerCarrito());
   const [aviso, setAviso] = useState(null); // { texto, variante }
 
@@ -22,10 +24,13 @@ export function CartProvider({ children }) {
 
   const agregar = useCallback(
     (id, cantidad = 1, nombre = 'Producto') =>
-      resolver(servicio.agregarAlCarrito(id, cantidad), `${nombre} añadido al carrito`),
-    [resolver]
+      resolver(servicio.agregarAlCarrito(id, cantidad, productos), `${nombre} añadido al carrito`),
+    [resolver, productos]
   );
-  const cambiar = useCallback((id, delta) => resolver(servicio.cambiarCantidad(id, delta)), [resolver]);
+  const cambiar = useCallback(
+    (id, delta) => resolver(servicio.cambiarCantidad(id, delta, productos), undefined),
+    [resolver, productos]
+  );
   const quitar = useCallback((id) => setCarrito(servicio.quitarDelCarrito(id)), []);
   const vaciar = useCallback(() => setCarrito(servicio.vaciarCarrito()), []);
 
